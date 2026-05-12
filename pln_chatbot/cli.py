@@ -1,0 +1,57 @@
+"""Interfaz de consola: comandos didácticos y bucle conversacional."""
+
+from __future__ import annotations
+
+import logging
+import sys
+
+from pln_chatbot.config import KNOWLEDGE_PATH, setup_logging
+from pln_chatbot.debug_trace import trace_enabled
+from pln_chatbot.dialogue import initial_historial
+from pln_chatbot.interaction import handle_turn
+from pln_chatbot.knowledge import load_knowledge
+from pln_chatbot.resources import build_app_resources
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = argv or sys.argv[1:]
+    setup_logging()
+    log = logging.getLogger("pln_chatbot.cli")
+
+    kb = load_knowledge(KNOWLEDGE_PATH)
+    res = build_app_resources()
+    historial = initial_historial()
+
+    print("=" * 64)
+    print(f"{kb.assistant_name} — plantilla PLN (consola)")
+    print("=" * 64)
+    print(kb.welcome_hint)
+    print("Escriba /ayuda para comandos didácticos. Escriba «salir» para terminar.")
+    if trace_enabled():
+        print("Trazas «DEBUG …» del pipeline: ACTIVAS en esta consola (/trace off para silenciar).")
+    else:
+        print(
+            "Trazas «DEBUG …» del pipeline: DESACTIVADAS (p. ej. PLN_CHATBOT_TRACE=0 en el entorno)."
+        )
+        print("  Active con: /trace on   o   $env:PLN_CHATBOT_TRACE=\"1\"   (PowerShell, misma ventana).")
+    print("-" * 64)
+
+    while True:
+        try:
+            line = input("\nUsted: ").strip().lstrip("\ufeff")
+        except (KeyboardInterrupt, EOFError):
+            print("\nAgente: Sesión terminada.")
+            return 0
+
+        if not line:
+            continue
+
+        turn = handle_turn(line, kb=kb, res=res, historial=historial, log=log)
+        for msg in turn.messages:
+            print(f"Agente: {msg}")
+        if turn.quit_console:
+            return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

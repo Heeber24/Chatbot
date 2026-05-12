@@ -1,0 +1,16 @@
+# Entorno reproducible (ajuste versiones si su Python lo requiere; se recomienda 3.10+).
+nltk==3.9.1
+spacy==3.8.7
+python-telegram-bot==21.10
+datasets==2.21.0
+scikit-learn==1.5.2
+
+# Tras instalar dependencias, ejecute (una vez por entorno):
+#   python -m spacy download es_core_news_lg
+# NLTK descargará punkt/wordnet al iniciar el agente si faltan.
+#
+# Índice RAG (opcional): el archivo .joblib NO va en el repo (ver README.md y TECHNICAL_NOTES.txt §7).
+# Tras `pip install -r requirements.txt`, generar índice con:
+#   python -m pln_chatbot.rag_ingest
+# Escribe por defecto: data/rag/rag_tech_index.joblib (coincide con PLN_CHATBOT_RAG_INDEX en config.py).
+# Ver TECHNICAL_NOTES.txt §7 si GitHub no permite subir el archivo por tamaño.

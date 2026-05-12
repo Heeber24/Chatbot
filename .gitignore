@@ -1,0 +1,62 @@
+# Entorno virtual
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Herramientas / tests
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Variables locales (si alguien crea un .env)
+.env
+.env.local
+
+# Logs locales
+*.log
+
+# Actividad de clase / material personal (no subir al repo del proyecto)
+morfosintactico.py
+
+# Índice RAG generado localmente (grande; no versionar en GitHub salvo que sea pequeño y se decida explícitamente)
+data/rag/*.joblib
