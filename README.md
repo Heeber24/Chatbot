@@ -166,14 +166,3 @@ Compatibilidad: `wordnet define <término>` y `salir` sin barra.
 3. Ejecute apuntando al JSON: variable `PLN_CHATBOT_KNOWLEDGE` (**`TECHNICAL_NOTES.txt`** §8).
 
 ---
-
-## 9. Inspiración de estructura documental
-
-La separación **README = qué es el proyecto y qué hace cada pieza** / **notas técnicas (`TECHNICAL_NOTES.txt`) = cómo instalar y correr** sigue la misma idea que el repositorio de referencia del autor sobre CNN y emociones:  
-[ReconocimientoEmociones-CNN](https://github.com/Heeber24/ReconocimientoEmociones-CNN).
-
----
-
-## 10. Nota sobre chatbots “de producción”
-
-En industria suelen combinarse NLU neuronal, gestión de diálogo, RAG convectores y APIs. Esta plantilla prioriza **transparencia** del pipeline clásico para enseñanza.
