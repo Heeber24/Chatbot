@@ -1,4 +1,10 @@
-"""Intenciones con gramática de rasgos (NLTK) — temario 4.4–4.5 (rasgos) y 10.x."""
+"""
+Intenciones con gramática de rasgos (NLTK).
+
+Aquí no entendemos toda la frase del mundo: solo patrones que ya
+escribimos (hola, qué es…, adiós). Si la gramática no casa, dialogue.py
+sigue con spaCy y reglas sueltas.
+"""
 
 from __future__ import annotations
 
@@ -9,6 +15,7 @@ import nltk
 
 logger = logging.getLogger(__name__)
 
+# Reglas en texto: cada línea es «si la frase es así, la intención es X»
 FEATURE_GRAMMAR = r"""
 %start S
 S[SEM=[INTENCION='saludo']] -> 'hola' | 'buenos' 'días' | 'buenas' 'tardes' | 'buenas' 'noches' | 'qué' 'tal' | 'que' 'tal'

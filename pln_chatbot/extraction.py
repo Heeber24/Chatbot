@@ -1,4 +1,9 @@
-"""Extracción de entidades (tema) a partir de análisis lingüístico — temario 7.x (ligero)."""
+"""
+Sacar el «tema» de frases como «qué es machine learning».
+
+Primero quitamos el inicio fijo («qué es», «define»…), luego spaCy
+busca el trozo importante (noun chunk o sustantivos seguidos).
+"""
 
 from __future__ import annotations
 
@@ -13,6 +18,7 @@ logger = logging.getLogger(__name__)
 def extraer_tema_cc(texto_original_usuario: str, doc_completo, nlp) -> str | None:
     """Prioriza noun chunks y secuencias nominales; funciona sin spaCy con normalización simple."""
     texto_sin_intro = texto_original_usuario
+    # Ordenamos de más larga a más corta para no cortar mal («qué es» antes que «qué»)
     frases_intro = sorted(
         [
             "qué es lo que se conoce como",

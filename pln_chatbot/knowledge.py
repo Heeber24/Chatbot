@@ -1,7 +1,12 @@
-"""Base de conocimiento declarativa (JSON) — dominio intercambiable (ventas, aula, clínica, etc.)."""
+"""
+Lee el JSON de dominio y busca respuestas por clave.
+
+No hay base de datos: es un diccionario en archivo. Tú editas entries
+y el bot responde con ese texto. Las claves se normalizan (sin acentos,
+minúsculas) para que «IA» y «ia» den en el mismo sitio.
+"""
 
 from __future__ import annotations
-
 import json
 import logging
 from dataclasses import dataclass
@@ -22,6 +27,7 @@ class KnowledgeBase:
     entries_normalized: dict[str, str]
 
     def lookup(self, key: str) -> str | None:
+        # Primero coincidencia exacta; si no, busca si la clave está contenida en otra
         k = normalizar_clave_busqueda(key)
         if not k:
             return None

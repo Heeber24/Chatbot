@@ -1,4 +1,9 @@
-"""WordNet (NLTK): sinónimos y definiciones — temario 8.x y 9.x."""
+"""
+WordNet cuando el JSON no tiene la palabra exacta.
+
+Busca sinónimos y definiciones en la red léxica (idioma spa en el JSON).
+Se usa en /wordnet y como puente antes de rendirse y pasar al RAG.
+"""
 
 from __future__ import annotations
 

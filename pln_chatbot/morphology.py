@@ -1,10 +1,11 @@
 """
-Análisis morfológico superficial con spaCy (forma, lema, POS, rasgos morfológicos).
-Relacionado con el temario: morfología (2.x), etiquetado POS (3.x), recursos (9.x).
+Salida del comando /morfologia: tabla de tokens con lema y POS.
+
+spaCy ya trae casi todo; este módulo solo lo formatea bonito
+(consola en tabla, Telegram en bloques).
 """
 
 from __future__ import annotations
-
 import logging
 from typing import Any
 

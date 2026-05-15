@@ -1,7 +1,11 @@
-"""Interfaz de consola: comandos didácticos y bucle conversacional."""
+"""
+Consola: el bucle de «escribes → el bot responde».
+
+Este archivo solo arma la sesión (carga JSON, spaCy, NLTK, RAG) y se queda
+leyendo líneas. La lógica de cada mensaje está en interaction.py.
+"""
 
 from __future__ import annotations
-
 import logging
 import sys
 
@@ -18,9 +22,11 @@ def main(argv: list[str] | None = None) -> int:
     setup_logging()
     log = logging.getLogger("pln_chatbot.cli")
 
+    # --- Arranque: una sola vez por sesión ---
+    # kb = respuestas del JSON; res = modelos pesados (spaCy, parser NLTK, índice RAG)
     kb = load_knowledge(KNOWLEDGE_PATH)
     res = build_app_resources()
-    historial = initial_historial()
+    historial = initial_historial()  # contador de «no entendí» para mensajes de ayuda
 
     print("=" * 64)
     print(f"{kb.assistant_name} — plantilla PLN (consola)")
@@ -36,9 +42,10 @@ def main(argv: list[str] | None = None) -> int:
         print("  Active con: /trace on   o   $env:PLN_CHATBOT_TRACE=\"1\"   (PowerShell, misma ventana).")
     print("-" * 64)
 
+    # --- Bucle principal: cada línea es un turno de conversación ---
     while True:
         try:
-            line = input("\nUsted: ").strip().lstrip("\ufeff")
+            line = input("\nUsted: ").strip().lstrip("\ufeff")  # quita BOM si pegan desde Word
         except (KeyboardInterrupt, EOFError):
             print("\nAgente: Sesión terminada.")
             return 0

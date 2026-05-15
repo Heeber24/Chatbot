@@ -1,4 +1,9 @@
-"""Construcción de índice RAG local desde eswiki + AbScientia (gratis)."""
+"""
+Arma el .joblib del RAG: baja corpus, filtra, trocea y guarda.
+
+Correr una vez (o cuando cambies filtros): python -m pln_chatbot.rag_ingest
+Fuentes: eswiki en español + AbScientia (Hugging Face). Ver README.
+"""
 
 from __future__ import annotations
 
@@ -64,6 +69,7 @@ def _tech_filter(text: str) -> bool:
     return has_tech_keyword(text)
 
 
+# --- Wikipedia ES: streaming, filtro tech, trozos de ~700 caracteres ---
 def _stream_eswiki(limit_rows: int) -> Iterable[dict]:
     ds = _load_streaming_dataset("spanish-ir/eswiki_20240401_corpus")
     count = 0
@@ -79,6 +85,7 @@ def _stream_eswiki(limit_rows: int) -> Iterable[dict]:
                 return
 
 
+# --- AbScientia: abstracts científicos (columnas variables según el dataset) ---
 def _stream_abscientia(limit_rows: int) -> Iterable[dict]:
     ds = _load_streaming_dataset("BSC-LT/AbScientia")
     count = 0

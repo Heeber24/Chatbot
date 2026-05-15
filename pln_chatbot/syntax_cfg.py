@@ -1,10 +1,9 @@
 """
-Gramática libre de contexto (CFG) + validación sintáctica con ChartParser (NLTK).
+CFG sobre la frase: ¿parece una pregunta del tipo «qué es …»?
 
-Se construye una secuencia de **preterminales** (símbolos abstractos: QUES, COPUL, NOM, …)
-a partir del análisis con spaCy y se verifica si la secuencia pertenece al lenguaje L(G).
-
-Temario: 4.3 (análisis sintáctico con CFG), 5.x (ambigüedad: puede haber varios árboles).
+spaCy nos da palabras; aquí las resumimos en símbolos cortos (QUES, NOM…)
+y vemos si encajan en reglas. Sirve para /syntax y para la nota técnica
+en consola; el bot puede responder aunque la CFG diga que no cuadra.
 """
 
 from __future__ import annotations
@@ -19,8 +18,7 @@ from nltk.parse import ChartParser
 
 logger = logging.getLogger(__name__)
 
-# Gramática CFG sobre preterminales (no sobre palabras sueltas del español completo).
-# En NLTK, los símbolos terminales deben ir entre comillas; si no, se interpretan como no terminales.
+# Gramática chiquita: no modela todo el español, solo esqueletos de preguntas frecuentes
 _CFG_SOURCE = r"""
 % start S
 S -> 'QUES' 'COPUL' REST
@@ -148,7 +146,7 @@ class SyntaxValidation:
 
 
 class SyntaxCFGValidator:
-    """Envoltorio sobre NLTK ChartParser para validar secuencias de preterminales."""
+    """Pasa el Doc de spaCy por la CFG y devuelve si «cuadra» y el árbol para /syntax."""
 
     def __init__(self) -> None:
         self._cfg = _load_cfg()

@@ -1,12 +1,9 @@
 """
-Trazas en consola al estilo del script original («DEBUG …») para que el alumnado
-vea el camino de ejecución (NLTK → fallback → spaCy → base de conocimiento).
+Líneas «DEBUG …» en consola para ver el camino del mensaje.
 
-Control:
-  - Variable de entorno PLN_CHATBOT_TRACE: 1 (por defecto), 0 / false / off para desactivar.
-  - En consola: /trace on | /trace off | /trace default (vuelve a seguir el entorno).
-  - En Telegram: `interaction.handle_turn` silencia estas líneas aunque PLN_CHATBOT_TRACE=1,
-    para que la conversación en el móvil sea limpia (la consola del proyecto sigue mostrándolas).
+Útil cuando explicas en vivo: se ve si ganó NLTK, spaCy o el JSON.
+En Telegram se apagan a propósito (handle_turn pone suppress) para no
+llenar el chat del móvil. Control: /trace, PLN_CHATBOT_TRACE.
 """
 
 from __future__ import annotations

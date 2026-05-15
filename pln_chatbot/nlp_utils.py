@@ -1,4 +1,9 @@
-"""Utilidades de normalización (comunes en análisis morfológico superficial)."""
+"""
+Normalizar texto para que las búsquedas no fallen por tildes o mayúsculas.
+
+También mapea siglas (IA, ML…) a la clave larga del JSON para que
+«qué es IA» y «qué es inteligencia artificial» apunten al mismo sitio.
+"""
 
 from __future__ import annotations
 
@@ -26,7 +31,7 @@ def normalizar_clave_busqueda(texto: str) -> str | None:
     return t
 
 
-# Acrónimos habituales (inglés / español) → clave canónica en `knowledge.*.json` (una sola respuesta por concepto).
+# Si el usuario dice «IA», buscamos la entrada «inteligencia artificial» en el JSON
 _ACRONIMO_A_CLAVE_CANONICA: dict[str, str] = {
     "ia": "inteligencia artificial",
     "ai": "inteligencia artificial",

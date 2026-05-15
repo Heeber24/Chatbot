@@ -1,14 +1,9 @@
 """
-Bot de Telegram (long polling, uso local).
+Telegram: misma lógica que consola, pero con la API de python-telegram-bot.
 
-Requisitos:
-  pip install python-telegram-bot
-  set TELEGRAM_BOT_TOKEN=...   (token de @BotFather)
-
-Ejecución (PC encendida y este proceso activo):
-  python -m pln_chatbot.telegram_bot
-
-Las trazas «DEBUG …» del pipeline no se imprimen en esta ruta (solo en consola local).
+Tu PC tiene que estar prendida con este script corriendo (long polling).
+Cada handler llama a interaction.handle_turn; no reescribimos el diálogo aquí.
+Ver README para BotFather y el token.
 """
 
 from __future__ import annotations
@@ -28,9 +23,10 @@ from pln_chatbot.resources import AppResources, build_app_resources
 
 log = logging.getLogger(__name__)
 
+# Cargados en main(); los handlers los usan globalmente (un solo bot, un proceso)
 _kb: KnowledgeBase | None = None
 _res: AppResources | None = None
-_hist_by_chat: dict[int, dict] = {}
+_hist_by_chat: dict[int, dict] = {}  # historial por chat de Telegram (cada usuario)
 
 
 def _hist(chat_id: int) -> dict:
@@ -165,7 +161,7 @@ async def cmd_salir(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 async def post_init(application: Application) -> None:
-    """Menú de comandos al pulsar / en el chat (sustituye configuración manual repetida)."""
+    """Registra el menú que ves al pulsar / en Telegram (start, ayuda, morfologia…)."""
     try:
         await application.bot.set_my_commands(
             [
@@ -182,6 +178,7 @@ async def post_init(application: Application) -> None:
         log.warning("No se pudo actualizar el menú de comandos en Telegram: %s", e)
 
 
+# Mensajes normales (sin /): «qué es IA», «hola», etc.
 async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not update.message or not update.message.text:
         return
@@ -203,6 +200,7 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 def main() -> int:
     global _kb, _res
 
+    # Sin token no arrancamos (evita errores crípticos de la API)
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     if not token:
         print(
@@ -227,6 +225,7 @@ def main() -> int:
         .post_init(post_init)
         .build()
     )
+    # Solo chats privados: en grupos el bot no contesta (así lo dejamos a propósito)
     priv = filters.ChatType.PRIVATE
     app.add_handler(CommandHandler("start", cmd_start, filters=priv))
     app.add_handler(CommandHandler("ayuda", cmd_ayuda, filters=priv))

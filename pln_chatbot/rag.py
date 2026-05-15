@@ -1,4 +1,9 @@
-"""RAG local gratuito (TF-IDF + similitud coseno) para dominio tecnológico."""
+"""
+RAG casero: buscar párrafos parecidos en un índice local (TF-IDF).
+
+No genera texto con GPT: recupera trozos de Wikipedia/AbScientia
+que ya metiste en el .joblib. Solo se usa si JSON y WordNet no alcanzan.
+"""
 
 from __future__ import annotations
 
@@ -16,6 +21,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 logger = logging.getLogger(__name__)
 
+# Lista para filtrar corpus y consultas: solo temática tech/IA (ingest + búsqueda)
 TECH_KEYWORDS = {
     # IA y aprendizaje
     "inteligencia artificial",
@@ -259,6 +265,7 @@ class RAGIndex:
 
 
 def build_index(docs: list[dict[str, Any]], max_features: int = 80000) -> RAGIndex:
+    """Convierte la lista de fragmentos en matriz TF-IDF (lo llama rag_ingest)."""
     texts = [str(d.get("text", "")).strip() for d in docs if str(d.get("text", "")).strip()]
     clean_docs = [d for d in docs if str(d.get("text", "")).strip()]
     if not texts:

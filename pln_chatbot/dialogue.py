@@ -1,4 +1,11 @@
-"""Interpretación de intenciones y generación de respuestas (núcleo del agente conversacional)."""
+"""
+El «cerebro» del chatbot: entender qué pidió el usuario y armar la respuesta.
+
+procesar_entrada_usuario → intención + tema + datos de sintaxis
+generar_respuesta_chatbot → texto final (JSON, WordNet, RAG, saludos…)
+
+interaction.py solo enruta; aquí está la lógica de conversación.
+"""
 
 from __future__ import annotations
 
@@ -59,6 +66,7 @@ def _es_consulta_temas_dominio(texto_lower: str) -> bool:
 
 
 def procesar_entrada_usuario(texto_usuario: str, kb: KnowledgeBase, res: AppResources) -> dict[str, Any]:
+    """Un mensaje entra; sale un dict con intención, entidades y de dónde salió."""
     if not texto_usuario:
         return {
             "intencion": "vacio",
@@ -78,6 +86,7 @@ def procesar_entrada_usuario(texto_usuario: str, kb: KnowledgeBase, res: AppReso
 
     debug_trace(f"DEBUG ENTRADA: texto_recibido='{texto_lower}'")
 
+    # ¿Preguntó «qué temas cubres» sin pedir un concepto concreto?
     if _es_consulta_temas_dominio(texto_lower):
         debug_trace("DEBUG META_DOMINIO: tipo='lista_temas_y_ambito' origen='patrones_heuristicos'")
         return {
@@ -89,6 +98,7 @@ def procesar_entrada_usuario(texto_usuario: str, kb: KnowledgeBase, res: AppReso
             "syntax": None,
         }
 
+    # CFG opcional: solo informa; no bloquea el resto del flujo
     if res.nlp is not None:
         doc_spacy_obj = res.nlp(texto_lower)
         syn = res.syntax_validator.validate_doc(doc_spacy_obj)
@@ -105,6 +115,7 @@ def procesar_entrada_usuario(texto_usuario: str, kb: KnowledgeBase, res: AppReso
 
     logger.debug("Entrada: %r", texto_lower)
 
+    # Comando explícito de WordNet (también llega como /wordnet desde interaction)
     match_wn = re.match(
         r"^(?:wordnet define|defineme con wordnet|significado wordnet de|wn define)\s+(.+)",
         texto_lower,
@@ -123,6 +134,7 @@ def procesar_entrada_usuario(texto_usuario: str, kb: KnowledgeBase, res: AppReso
             "syntax": syntax_info,
         }
 
+    # Intento 1: gramática NLTK (rápida para saludos y «qué es…»)
     if res.intent_parser is not None:
         tokens = nltk.word_tokenize(texto_lower)
         feat, nltk_err = parse_intent_with_meta(tokens, res.intent_parser)
@@ -162,12 +174,13 @@ def procesar_entrada_usuario(texto_usuario: str, kb: KnowledgeBase, res: AppReso
                 "syntax": syntax_info,
             }
 
+    # Intento 2: spaCy + listas de palabras si NLTK no casó
     if res.nlp is not None:
         if doc_spacy_obj is None:
             doc_spacy_obj = res.nlp(texto_lower)
         procesador = "spacy"
 
-        # Primero detectar intenciones sociales/de control para evitar
+        # Saludos y meta antes de sacar tema (si no, «hola» podría malinterpretarse)
         # clasificarlas como "preguntar_sobre_cc" por extracción de tema.
         if intencion == "desconocida":
             if any(
@@ -324,6 +337,7 @@ def generar_respuesta_chatbot(
     *,
     ui_channel: UiChannel = "console",
 ) -> str:
+    """Con la intención ya detectada, arma el texto que verá el usuario."""
     intencion = datos.get("intencion", "desconocida")
     entidades = datos.get("entidades", {}) or {}
     texto_orig = datos.get("texto_original", "") or ""
@@ -416,6 +430,7 @@ def generar_respuesta_chatbot(
             ]
         )
 
+    # Pregunta por un concepto: JSON → WordNet → palabras sueltas → RAG
     if intencion == "preguntar_sobre_cc":
         tema = entidades.get("tema_cc")
         if tema:
@@ -572,4 +587,5 @@ def generar_respuesta_chatbot(
 
 
 def initial_historial() -> dict[str, int]:
+    """Estado mínimo por sesión: cuántas veces seguimos sin entender al usuario."""
     return {"turnos_sin_respuesta_especifica": 0}

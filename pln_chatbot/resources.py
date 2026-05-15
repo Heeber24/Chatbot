@@ -1,7 +1,11 @@
-"""Carga de modelos y recursos (NLTK, spaCy, validador CFG)."""
+"""
+Arranque pesado: descarga NLTK si falta, carga spaCy, parser de intenciones y RAG.
+
+Se llama una vez al iniciar consola o Telegram. Todo lo que tarda
+(modelos, índice .joblib) queda en AppResources para reutilizar en cada turno.
+"""
 
 from __future__ import annotations
-
 import logging
 from dataclasses import dataclass
 from typing import Any, Optional
@@ -59,6 +63,7 @@ def load_spacy(model_name: str = SPACY_MODEL):
 
 
 def build_app_resources() -> AppResources:
+    # Orden: recursos ligeros primero, luego spaCy (el más pesado), luego RAG opcional
     ensure_nltk_resources()
     nlp = load_spacy()
     intent_parser = build_intent_parser()

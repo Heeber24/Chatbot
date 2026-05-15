@@ -1,4 +1,10 @@
-"""Un solo lugar para procesar una línea de entrada (consola y Telegram)."""
+"""
+Puerta de entrada de cada mensaje (consola y Telegram).
+
+La idea: no duplicar lógica. Tanto `cli.py` como `telegram_bot.py` llaman
+a handle_turn() con la misma línea de texto. Aquí se reparten comandos
+(/morfologia, /syntax…) y lo que no es comando va a dialogue.py.
+"""
 
 from __future__ import annotations
 
@@ -71,7 +77,7 @@ def handle_turn(
     log: logging.Logger | None = None,
     ui_channel: UiChannel = "console",
 ) -> TurnResult:
-    """Replica la lógica de `cli.py` para un único turno."""
+    """Un turno = una línea del usuario → mensajes de respuesta (y si consola debe cerrarse)."""
     log = log or logging.getLogger(__name__)
     line = _clean_line(line)
     if not line:
@@ -79,6 +85,7 @@ def handle_turn(
 
     low = line.lower()
 
+    # En Telegram no tiene sentido /trace ni /debug (ruido en el móvil)
     if ui_channel == "telegram" and (
         low == "/trace"
         or low.startswith("/trace ")
@@ -93,6 +100,7 @@ def handle_turn(
             False,
         )
 
+    # --- Comandos de ayuda y salida ---
     if low in ("/ayuda", "/help", "?", "ayuda"):
         return TurnResult((_texto_ayuda(kb, ui_channel=ui_channel),), False)
 
@@ -145,6 +153,7 @@ def handle_turn(
             return TurnResult(("Trazas DEBUG: se usa PLN_CHATBOT_TRACE del entorno.",), False)
         return TurnResult(("Uso: /trace on|off|default",), False)
 
+    # --- Comandos didácticos: morfología y sintaxis (spaCy + CFG) ---
     if low == "/morfologia":
         return TurnResult(("Uso: /morfologia <frase>",), False)
 
@@ -174,7 +183,8 @@ def handle_turn(
         lim = 3800 if ui_channel == "telegram" else None
         return TurnResult((res.syntax_validator.describe(doc, max_chars=lim),), False)
 
-    trace_stdout = ui_channel == "console"
+    # --- Diálogo normal: intención + respuesta (aquí va el «cerebro») ---
+    trace_stdout = ui_channel == "console"  # en Telegram no spameamos DEBUG
     with pipeline_traces_to_stdout(trace_stdout):
         datos = procesar_entrada_usuario(line, kb, res)
         if datos.get("intencion") == "despedida":
